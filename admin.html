@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>justChops - Admin Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #ffa502;
+            --dark: #2f3542;
+            --light: #f1f2f6;
+            --success: #2ed573;
+            --warning: #ffa502;
+            --danger: #ff4757;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+            color: var(--secondary);
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-left: 30px;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+        
+        .admin-logout {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .admin-logout:hover {
+            background-color: #ff5252;
+        }
+        
+        /* Admin Dashboard */
+        .admin-dashboard {
+            padding: 40px 0;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .dashboard-header h1 {
+            font-size: 32px;
+            color: var(--dark);
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #ff5252;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e69500;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+        }
+        
+        .btn-success:hover {
+            background-color: #25b864;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+        }
+        
+        .btn-warning:hover {
+            background-color: #e69500;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+        }
+        
+        .btn-danger:hover {
+            background-color: #ff2d42;
+        }
+        
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .dashboard-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dashboard-card h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #777;
+        }
+        
+        .dashboard-card p {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        /* Admin Tables */
+        .admin-section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .section-header h2 {
+            font-size: 24px;
+            color: var(--dark);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background-color: #fff4e6;
+            color: var(--warning);
+        }
+        
+        .status-completed {
+            background-color: #e3f9e5;
+            color: var(--success);
+        }
+        
+        .status-cancelled {
+            background-color: #ffecec;
+            color: var(--danger);
+        }
+        
+        /* Add Product Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal {
+            background-color: white;
+            border-radius: 10px;
+            width: 600px;
+            max-width: 90%;
+            padding: 30px;
+            position: relative;
+            transform: translateY(-50px);
+            transition: transform 0.3s;
+        }
+        
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #777;
+        }
+        
+        .modal h3 {
+            margin-bottom: 20px;
+            font-size: 24px;
+            color: var(--primary);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .submit-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        
+        .submit-btn:hover {
+            background-color: #ff5252;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <div class="logo">
+                    <i class="fas fa-utensils"></i>
+                    <span>justChops Admin</span>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="index.html">View Site</a></li>
+                    <li><a href="#products">Products</a></li>
+                    <li><a href="#orders">Orders</a></li>
+                    <li><a href="#bookings">Event Bookings</a></li>
+                </ul>
+                <button class="admin-logout">Logout</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Admin Dashboard -->
+    <section class="admin-dashboard">
+        <div class="container">
+            <div class="dashboard-header">
+                <h1>Admin Dashboard</h1>
+                <div>
+                    <button class="btn btn-secondary" id="addProductBtn">Add Product</button>
+                </div>
+            </div>
+            
+            <!-- Stats Cards -->
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <h3>Total Products</h3>
+                    <p id="totalProducts">24</p>
+                </div>
+                <div class="dashboard-card">
+                    <h3>Pending Orders</h3>
+                    <p id="pendingOrders">8</p>
+                </div>
+                <div class="dashboard-card">
+                    <h3>Completed Orders</h3>
+                    <p id="completedOrders">42</p>
+                </div>
+                <div class="dashboard-card">
+                    <h3>Event Bookings</h3>
+                    <p id="eventBookings">5</p>
+                </div>
+            </div>
+            
+            <!-- Products Section -->
+            <div class="admin-section" id="products">
+                <div class="section-header">
+                    <h2>Products</h2>
+                    <button class="btn btn-secondary" id="addProductBtn2">Add Product</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Product Name</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTable">
+                        <!-- Products will be loaded here via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Orders Section -->
+            <div class="admin-section" id="orders">
+                <div class="section-header">
+                    <h2>Recent Orders</h2>
+                    <button class="btn">View All</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTable">
+                        <!-- Orders will be loaded here via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Event Bookings Section -->
+            <div class="admin-section" id="bookings">
+                <div class="section-header">
+                    <h2>Event Bookings</h2>
+                    <button class="btn">View All</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Event Name</th>
+                            <th>Event Date</th>
+                            <th>Guest Count</th>
+                            <th>Contact</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookingsTable">
+                        <!-- Bookings will be loaded here via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Add Product Modal -->
+    <div class="modal-overlay" id="productModal">
+        <div class="modal">
+            <button class="close-modal" id="closeProductModal">&times;</button>
+            <h3>Add New Product</h3>
+            <form id="productForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productName">Product Name</label>
+                        <input type="text" id="productName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productPrice">Price</label>
+                        <input type="number" id="productPrice" step="0.01" min="0" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productStock">Stock Quantity</label>
+                        <input type="number" id="productStock" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productCategory">Category</label>
+                        <select id="productCategory" required>
+                            <option value="">Select category</option>
+                            <option value="meat">Meat Snacks</option>
+                            <option value="cheese">Cheese Platters</option>
+                            <option value="nuts">Nuts & Mixes</option>
+                            <option value="sweet">Sweet Treats</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="productDescription">Description</label>
+                    <textarea id="productDescription" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="productImage">Image URL</label>
+                    <input type="text" id="productImage" placeholder="https://example.com/image.jpg" required>
+                </div>
+                <button type="submit" class="submit-btn">Add Product</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Sample data for admin dashboard
+        const adminProducts = [
+            { id: 1, name: "Gourmet Meat Sticks", price: 12.99, stock: 45, category: "meat" },
+            { id: 2, name: "Artisan Cheese Platter", price: 18.99, stock: 22, category: "cheese" },
+            { id: 3, name: "Truffle Popcorn", price: 8.99, stock: 78, category: "other" },
+            { id: 4, name: "Spicy Nuts Mix", price: 10.99, stock: 56, category: "nuts" },
+            { id: 5, name: "Chocolate Dipped Fruits", price: 15.99, stock: 34, category: "sweet" },
+            { id: 6, name: "Savory Pastry Assortment", price: 14.99, stock: 29, category: "other" }
+        ];
+        
+        const orders = [
+            { id: 1001, customer: "John Doe", date: "2023-06-15", amount: 45.97, status: "completed" },
+            { id: 1002, customer: "Jane Smith", date: "2023-06-16", amount: 32.98, status: "completed" },
+            { id: 1003, customer: "Robert Johnson", date: "2023-06-17", amount: 28.99, status: "pending" },
+            { id: 1004, customer: "Emily Davis", date: "2023-06-17", amount: 56.95, status: "pending" },
+            { id: 1005, customer: "Michael Wilson", date: "2023-06-18", amount: 22.98, status: "pending" }
+        ];
+        
+        const eventBookings = [
+            { id: 2001, eventName: "Corporate Retreat", date: "2023-07-10", guests: 50, contact: "Sarah Miller", status: "confirmed" },
+            { id: 2002, eventName: "Wedding Reception", date: "2023-07-15", guests: 120, contact: "David Brown", status: "confirmed" },
+            { id: 2003, eventName: "Birthday Party", date: "2023-07-20", guests: 30, contact: "Lisa Taylor", status: "pending" },
+            { id: 2004, eventName: "Product Launch", date: "2023-07-25", guests: 80, contact: "James Wilson", status: "pending" }
+        ];
+        
+        // DOM Elements
+        const addProductBtn = document.getElementById('addProductBtn');
+        const addProductBtn2 = document.getElementById('addProductBtn2');
+        const productModal = document.getElementById('productModal');
+        const closeProductModal = document.getElementById('closeProductModal');
+        const productForm = document.getElementById('productForm');
+        const productsTable = document.getElementById('productsTable');
+        const ordersTable = document.getElementById('ordersTable');
+        const bookingsTable = document.getElementById('bookingsTable');
+        const totalProducts = document.getElementById('totalProducts');
+        const pendingOrders = document.getElementById('pendingOrders');
+        const completedOrders = document.getElementById('completedOrders');
+        const eventBookingsCount = document.getElementById('eventBookings');
+        
+        // Render admin data
+        function renderAdminData() {
+            // Update stats
+            totalProducts.textContent = adminProducts.length;
+            pendingOrders.textContent = orders.filter(o => o.status === 'pending').length;
+            completedOrders.textContent = orders.filter(o => o.status === 'completed').length;
+            eventBookingsCount.textContent = eventBookings.length;
+            
+            // Render products table
+            productsTable.innerHTML = '';
+            adminProducts.forEach(product => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${product.id}</td>
+                    <td>${product.name}</td>
+                    <td>$${product.price.toFixed(2)}</td>
+                    <td>${product.stock}</td>
+                    <td>
+                        <button class="btn btn-success" data-id="${product.id}">Edit</button>
+                        <button class="btn btn-danger" data-id="${product.id}">Delete</button>
+                    </td>
+                `;
+                productsTable.appendChild(row);
+            });
+            
+            // Render orders table
+            ordersTable.innerHTML = '';
+            orders.forEach(order => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${order.id}</td>
+                    <td>${order.customer}</td>
+                    <td>${order.date}</td>
+                    <td>$${order.amount.toFixed(2)}</td>
+                    <td><span class="status status-${order.status}">${order.status.charAt(0).toUpperCase() + order.status.slice(1)}</span></td>
+                    <td>
+                        <button class="btn btn-success" data-id="${order.id}">View</button>
+                        ${order.status === 'pending' ? '<button class="btn btn-warning" data-id="' + order.id + '">Process</button>' : ''}
+                    </td>
+                `;
+                ordersTable.appendChild(row);
+            });
+            
+            // Render bookings table
+            bookingsTable.innerHTML = '';
+            eventBookings.forEach(booking => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${booking.id}</td>
+                    <td>${booking.eventName}</td>
+                    <td>${booking.date}</td>
+                    <td>${booking.guests}</td>
+                    <td>${booking.contact}</td>
+                    <td><span class="status status-${booking.status}">${booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}</span></td>
+                    <td>
+                        <button class="btn btn-success" data-id="${booking.id}">View</button>
+                        ${booking.status === 'pending' ? '<button class="btn btn-warning" data-id="' + booking.id + '">Confirm</button>' : ''}
+                    </td>
+                `;
+                bookingsTable.appendChild(row);
+            });
+        }
+        
+        // Event listeners
+        addProductBtn.addEventListener('click', () => {
+            productModal.classList.add('active');
+        });
+        
+        addProductBtn2.addEventListener('click', () => {
+            productModal.classList.add('active');
+        });
+        
+        closeProductModal.addEventListener('click', () => {
+            productModal.classList.remove('active');
+        });
+        
+        productForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Get form values
+            const name = document.getElementById('productName').value;
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const stock = parseInt(document.getElementById('productStock').value);
+            const category = document.getElementById('productCategory').value;
+            const description = document.getElementById('productDescription').value;
+            const image = document.getElementById('productImage').value;
+            
+            // Create new product
+            const newProduct = {
+                id: adminProducts.length > 0 ? Math.max(...adminProducts.map(p => p.id)) + 1 : 1,
+                name,
+                price,
+                stock,
+                category,
+                description,
+                image
+            };
+            
+            // Add to products array
+            adminProducts.push(newProduct);
+            
+            // Update UI
+            renderAdminData();
+            
+            // Reset form and close modal
+            productForm.reset();
+            productModal.classList.remove('active');
+            
+            alert('Product added successfully!');
+        });
+        
+        // Close modal when clicking outside
+        productModal.addEventListener('click', (e) => {
+            if (e.target === productModal) {
+                productModal.classList.remove('active');
+            }
+        });
+        
+        // Initialize the page
+        renderAdminData();
+    </script>
+</body>
+</html>

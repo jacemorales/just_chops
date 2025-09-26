@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>justChops - Popups</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #ffa502;
+            --dark: #2f3542;
+            --light: #f1f2f6;
+            --success: #2ed573;
+            --warning: #ffa502;
+            --danger: #ff4757;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: var(--primary);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .popup-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .popup-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .popup-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .popup-card h2 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .popup-card h2 i {
+            margin-right: 10px;
+        }
+        
+        .popup-card p {
+            color: #777;
+        }
+        
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal {
+            background-color: white;
+            border-radius: 10px;
+            width: 500px;
+            max-width: 90%;
+            padding: 30px;
+            position: relative;
+            transform: translateY(-50px);
+            transition: transform 0.3s;
+        }
+        
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #777;
+        }
+        
+        .modal h3 {
+            margin-bottom: 20px;
+            font-size: 24px;
+            color: var(--primary);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+        }
+        
+        .booking-details {
+            margin-bottom: 20px;
+        }
+        
+        .booking-details p {
+            margin-bottom: 10px;
+        }
+        
+        .booking-details strong {
+            color: var(--dark);
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .delivery-option {
+            margin-bottom: 15px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .delivery-option:hover {
+            border-color: var(--primary);
+        }
+        
+        .delivery-option.selected {
+            border-color: var(--primary);
+            background-color: rgba(255, 107, 107, 0.05);
+        }
+        
+        .delivery-option input[type="radio"] {
+            margin-right: 10px;
+        }
+        
+        .delivery-form {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>justChops Popup Pages</h1>
+        <div class="popup-grid">
+            <div class="popup-card" id="viewBookingBtn">
+                <h2><i class="fas fa-calendar-check"></i> View Event Booking</h2>
+                <p>Popup to view event booking details with confirm/reject options</p>
+            </div>
+            <div class="popup-card" id="rejectBookingBtn">
+                <h2><i class="fas fa-times-circle"></i> Reject Booking</h2>
+                <p>Confirmation popup when rejecting an event booking</p>
+            </div>
+            <div class="popup-card" id="confirmLogoutBtn">
+                <h2><i class="fas fa-sign-out-alt"></i> Confirm Logout</h2>
+                <p>Confirmation popup when logging out</p>
+            </div>
+            <div class="popup-card" id="checkoutPopupBtn">
+                <h2><i class="fas fa-shopping-cart"></i> Checkout</h2>
+                <p>Checkout popup with delivery/pickup options</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Booking Modal -->
+    <div class="modal-overlay" id="viewBookingModal">
+        <div class="modal">
+            <button class="close-modal" id="closeViewBooking">&times;</button>
+            <h3>Event Booking Details</h3>
+            <div class="booking-details">
+                <p><strong>Booking ID:</strong> #2003</p>
+                <p><strong>Event Name:</strong> Birthday Party</p>
+                <p><strong>Event Type:</strong> Birthday Party</p>
+                <p><strong>Event Date:</strong> July 20, 2023</p>
+                <p><strong>Guest Count:</strong> 30</p>
+                <p><strong>Contact Person:</strong> Lisa Taylor</p>
+                <p><strong>Contact Email:</strong> lisa@example.com</p>
+                <p><strong>Contact Phone:</strong> +1 (555) 123-4567</p>
+                <p><strong>Additional Details:</strong> We'd like a variety of snacks with vegetarian options included.</p>
+                <p><strong>Status:</strong> <span style="color: var(--warning);">Pending</span></p>
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-danger" id="rejectBooking">Reject Booking</button>
+                <button class="btn btn-success" id="confirmBooking">Confirm Booking</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reject Booking Modal -->
+    <div class="modal-overlay" id="rejectBookingModal">
+        <div class="modal">
+            <button class="close-modal" id="closeRejectBooking">&times;</button>
+            <h3>Reject Booking</h3>
+            <p>Are you sure you want to reject this booking request?</p>
+            <div class="form-group">
+                <label for="rejectReason">Reason for Rejection (Optional)</label>
+                <textarea id="rejectReason" placeholder="Provide a reason for rejecting this booking..."></textarea>
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-secondary" id="cancelReject">Cancel</button>
+                <button class="btn btn-danger" id="confirmReject">Reject Booking</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Logout Modal -->
+    <div class="modal-overlay" id="confirmLogoutModal">
+        <div class="modal">
+            <button class="close-modal" id="closeLogoutModal">&times;</button>
+            <h3>Confirm Logout</h3>
+            <p>Are you sure you want to logout from the admin dashboard?</p>
+            <div class="action-buttons">
+                <button class="btn btn-secondary" id="cancelLogout">Cancel</button>
+                <button class="btn btn-danger" id="confirmLogout">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal-overlay" id="checkoutModal">
+        <div class="modal">
+            <button class="close-modal" id="closeCheckoutModal">&times;</button>
+            <h3>Complete Your Order</h3>
+            <form id="checkoutForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="customerName">Full Name</label>
+                        <input type="text" id="customerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="customerPhone">WhatsApp Number</label>
+                        <input type="tel" id="customerPhone" required>
+                    </div>
+                </div>
+                
+                <h4 style="margin-bottom: 15px;">Delivery Method</h4>
+                
+                <div class="delivery-option" id="pickupOption">
+                    <label>
+                        <input type="radio" name="deliveryMethod" value="pickup" checked> Pickup
+                    </label>
+                    <div class="delivery-form" id="pickupForm">
+                        <div class="form-group">
+                            <label>Pickup Time</label>
+                            <input type="datetime-local" id="pickupTime" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Pickup Code</label>
+                            <input type="text" id="pickupCode" readonly>
+                        </div>
+                        <p style="font-size: 14px; color: #777;">Your order will be ready for pickup at the selected time. Please present this code when collecting.</p>
+                    </div>
+                </div>
+                
+                <div class="delivery-option" id="deliveryOption">
+                    <label>
+                        <input type="radio" name="deliveryMethod" value="delivery"> Delivery
+                    </label>
+                    <div class="delivery-form hidden" id="deliveryForm">
+                        <div class="form-group">
+                            <label for="deliveryAddress">Delivery Address</label>
+                            <textarea id="deliveryAddress" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="deliveryTime">Expected Delivery Time</label>
+                            <input type="datetime-local" id="deliveryTime" required>
+                        </div>
+                        <p style="font-size: 14px; color: #777;">Delivery orders require at least 45 minutes preparation time.</p>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="orderNotes">Special Instructions (Optional)</label>
+                    <textarea id="orderNotes" placeholder="Any special instructions for your order..."></textarea>
+                </div>
+                
+                <div class="action-buttons">
+                    <button type="button" class="btn btn-secondary" id="cancelCheckout">Cancel</button>
+                    <button type="submit" class="btn btn-success">Place Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const viewBookingBtn = document.getElementById('viewBookingBtn');
+        const rejectBookingBtn = document.getElementById('rejectBookingBtn');
+        const confirmLogoutBtn = document.getElementById('confirmLogoutBtn');
+        const checkoutPopupBtn = document.getElementById('checkoutPopupBtn');
+        
+        const viewBookingModal = document.getElementById('viewBookingModal');
+        const rejectBookingModal = document.getElementById('rejectBookingModal');
+        const confirmLogoutModal = document.getElementById('confirmLogoutModal');
+        const checkoutModal = document.getElementById('checkoutModal');
+        
+        const closeViewBooking = document.getElementById('closeViewBooking');
+        const closeRejectBooking = document.getElementById('closeRejectBooking');
+        const closeLogoutModal = document.getElementById('closeLogoutModal');
+        const closeCheckoutModal = document.getElementById('closeCheckoutModal');
+        
+        const confirmBooking = document.getElementById('confirmBooking');
+        const rejectBooking = document.getElementById('rejectBooking');
+        const cancelReject = document.getElementById('cancelReject');
+        const confirmReject = document.getElementById('confirmReject');
+        const cancelLogout = document.getElementById('cancelLogout');
+        const confirmLogout = document.getElementById('confirmLogout');
+        const cancelCheckout = document.getElementById('cancelCheckout');
+        
+        const checkoutForm = document.getElementById('checkoutForm');
+        const pickupOption = document.getElementById('pickupOption');
+        const deliveryOption = document.getElementById('deliveryOption');
+        const pickupForm = document.getElementById('pickupForm');
+        const deliveryForm = document.getElementById('deliveryForm');
+        const pickupTime = document.getElementById('pickupTime');
+        const deliveryTime = document.getElementById('deliveryTime');
+        const pickupCode = document.getElementById('pickupCode');
+        
+        // Event listeners for opening modals
+        viewBookingBtn.addEventListener('click', () => {
+            viewBookingModal.classList.add('active');
+        });
+        
+        rejectBookingBtn.addEventListener('click', () => {
+            rejectBookingModal.classList.add('active');
+        });
+        
+        confirmLogoutBtn.addEventListener('click', () => {
+            confirmLogoutModal.classList.add('active');
+        });
+        
+        checkoutPopupBtn.addEventListener('click', () => {
+            checkoutModal.classList.add('active');
+            generatePickupCode();
+            setMinPickupTime();
+        });
+        
+        // Event listeners for closing modals
+        closeViewBooking.addEventListener('click', () => {
+            viewBookingModal.classList.remove('active');
+        });
+        
+        closeRejectBooking.addEventListener('click', () => {
+            rejectBookingModal.classList.remove('active');
+        });
+        
+        closeLogoutModal.addEventListener('click', () => {
+            confirmLogoutModal.classList.remove('active');
+        });
+        
+        closeCheckoutModal.addEventListener('click', () => {
+            checkoutModal.classList.remove('active');
+        });
+        
+        // Booking actions
+        confirmBooking.addEventListener('click', () => {
+            alert('Booking confirmed successfully!');
+            viewBookingModal.classList.remove('active');
+        });
+        
+        rejectBooking.addEventListener('click', () => {
+            viewBookingModal.classList.remove('active');
+            rejectBookingModal.classList.add('active');
+        });
+        
+        cancelReject.addEventListener('click', () => {
+            rejectBookingModal.classList.remove('active');
+            viewBookingModal.classList.add('active');
+        });
+        
+        confirmReject.addEventListener('click', () => {
+            const reason = document.getElementById('rejectReason').value;
+            alert(`Booking rejected${reason ? ' with reason: ' + reason : ''}`);
+            rejectBookingModal.classList.remove('active');
+        });
+        
+        // Logout actions
+        cancelLogout.addEventListener('click', () => {
+            confirmLogoutModal.classList.remove('active');
+        });
+        
+        confirmLogout.addEventListener('click', () => {
+            alert('You have been logged out successfully!');
+            confirmLogoutModal.classList.remove('active');
+        });
+        
+        // Checkout actions
+        cancelCheckout.addEventListener('click', () => {
+            checkoutModal.classList.remove('active');
+        });
+        
+        checkoutForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const deliveryMethod = document.querySelector('input[name="deliveryMethod"]:checked').value;
+            const name = document.getElementById('customerName').value;
+            const phone = document.getElementById('customerPhone').value;
+            
+            if (deliveryMethod === 'pickup') {
+                const pickupTimeValue = new Date(pickupTime.value);
+                const now = new Date();
+                const minPickupTime = new Date(now.getTime() + 30 * 60000); // 30 minutes from now
+                
+                if (pickupTimeValue < minPickupTime) {
+                    alert('Pickup time must be at least 30 minutes from now');
+                    return;
+                }
+                
+                alert(`Order placed successfully!\n\nPickup Code: ${pickupCode.value}\nPickup Time: ${pickupTimeValue.toLocaleString()}`);
+            } else {
+                const deliveryTimeValue = new Date(deliveryTime.value);
+                const now = new Date();
+                const minDeliveryTime = new Date(now.getTime() + 45 * 60000); // 45 minutes from now
+                
+                if (deliveryTimeValue < minDeliveryTime) {
+                    alert('Delivery time must be at least 45 minutes from now');
+                    return;
+                }
+                
+                const address = document.getElementById('deliveryAddress').value;
+                alert(`Order placed successfully!\n\nDelivery to: ${address}\nExpected Delivery Time: ${deliveryTimeValue.toLocaleString()}`);
+            }
+            
+            checkoutModal.classList.remove('active');
+        });
+        
+        // Delivery method selection
+        pickupOption.addEventListener('click', () => {
+            document.querySelector('input[name="deliveryMethod"][value="pickup"]').checked = true;
+            pickupForm.classList.remove('hidden');
+            deliveryForm.classList.add('hidden');
+            pickupOption.classList.add('selected');
+            deliveryOption.classList.remove('selected');
+            generatePickupCode();
+            setMinPickupTime();
+        });
+        
+        deliveryOption.addEventListener('click', () => {
+            document.querySelector('input[name="deliveryMethod"][value="delivery"]').checked = true;
+            deliveryForm.classList.remove('hidden');
+            pickupForm.classList.add('hidden');
+            deliveryOption.classList.add('selected');
+            pickupOption.classList.remove('selected');
+            setMinDeliveryTime();
+        });
+        
+        // Generate random pickup code
+        function generatePickupCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            pickupCode.value = code;
+        }
+        
+        // Set minimum pickup time (30 minutes from now)
+        function setMinPickupTime() {
+            const now = new Date();
+            const minPickupTime = new Date(now.getTime() + 30 * 60000); // 30 minutes from now
+            
+            // Format for datetime-local input
+            const year = minPickupTime.getFullYear();
+            const month = String(minPickupTime.getMonth() + 1).padStart(2, '0');
+            const day = String(minPickupTime.getDate()).padStart(2, '0');
+            const hours = String(minPickupTime.getHours()).padStart(2, '0');
+            const minutes = String(minPickupTime.getMinutes()).padStart(2, '0');
+            
+            pickupTime.min = `${year}-${month}-${day}T${hours}:${minutes}`;
+            
+            // Set default pickup time to minimum
+            pickupTime.value = pickupTime.min;
+        }
+        
+        // Set minimum delivery time (45 minutes from now)
+        function setMinDeliveryTime() {
+            const now = new Date();
+            const minDeliveryTime = new Date(now.getTime() + 45 * 60000); // 45 minutes from now
+            
+            // Format for datetime-local input
+            const year = minDeliveryTime.getFullYear();
+            const month = String(minDeliveryTime.getMonth() + 1).padStart(2, '0');
+            const day = String(minDeliveryTime.getDate()).padStart(2, '0');
+            const hours = String(minDeliveryTime.getHours()).padStart(2, '0');
+            const minutes = String(minDeliveryTime.getMinutes()).padStart(2, '0');
+            
+            deliveryTime.min = `${year}-${month}-${day}T${hours}:${minutes}`;
+            
+            // Set default delivery time to minimum
+            deliveryTime.value = deliveryTime.min;
+        }
+        
+        // Initialize
+        document.querySelector('input[name="deliveryMethod"][value="pickup"]').checked = true;
+        pickupOption.classList.add('selected');
+        generatePickupCode();
+        setMinPickupTime();
+    </script>
+</body>
+</html>
